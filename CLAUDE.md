@@ -11,7 +11,7 @@
 | `tests/unit/` | Tests that call functions directly. Only where the test seam rule allows them. |
 | `tests/repo/` | Tests that check repository configuration, such as `compose.yaml`. |
 | `design/` | The design gallery: the visual spec of each screen. `design/README.md` has its state; the rules are in the craft plugin. |
-| `.github/workflows/ci.yml` | CI: ruff, ty, pytest with a coverage report. |
+| `.github/workflows/ci.yml` | CI: ruff, ty, pytest with a coverage report, and the `metrics` job, which prints the metric report. |
 
 - Python 3.12, managed with **uv**. Add dependencies with `uv add`, never `pip`.
 - Lint with **ruff**, type-check with **ty**, test with **pytest**. All must pass.

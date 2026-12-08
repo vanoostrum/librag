@@ -9,9 +9,10 @@ description: How to install, run, lint, type-check, and test the LibRag FastAPI 
 
 ```bash
 uv sync --group eval
+npm ci
 ```
 
-The `eval` group holds `ranx`, which the retrieval evaluation and its tests use. The app image leaves it out.
+The `eval` group holds `ranx`, which the retrieval evaluation and its tests use. The app image leaves it out. `npm ci` installs jscpd, at the exact version in `package.json`, for the metric report and its tests.
 
 ## Qdrant for the tests
 
@@ -36,14 +37,32 @@ cp <copy of cl100k_base.tiktoken> $TIKTOKEN_CACHE_DIR/9b5ad71b2ce5302211f9c61530
 
 ## Verify (same as the `checks` CI job)
 
-Run all four; all must pass.
+Run these in order. The first four must pass. The last one prints the metric report, as the `metrics` CI job does.
 
 ```bash
 uv run ruff check .
 uv run ruff format --check .
 uv run ty check
 uv run pytest
+uv run python .claude/skills/project-verify/scripts/metric_report.py
 ```
+
+Run each one, also after one fails, so you see every failure in one pass.
+
+## Metric report
+
+The last step prints the metric report, as **Metric report** in `craft:rules` says. It compares the merge base of `origin/main` with `HEAD`, so fetch `main` first. `--base <ref>` compares the merge base of `<ref>` with `HEAD`, and `--codebase` prints the codebase form of the whole repo. A value never fails the verify.
+
+- It measures the tracked `*.py` files: `complexity` with radon, `crap` with radon and the line coverage of pytest from coverage.py, `duplication` with jscpd, and `file length` as the line count.
+- `crap` skips `tests/`. `duplication` skips `tests/` and `src/librag/migrations/versions/`.
+- It runs pytest at the merge base and at the head, so it needs Qdrant and the tokenizer file, as `uv run pytest` does, and takes a few minutes.
+- The report never fails the verify. A tool that cannot run, or a pytest run that fails, gives a `Not measured:` line. Only a crash of the script fails the step.
+- When `Head:` ends with `-dirty`, the report measured uncommitted changes. Commit, and run it again before the report goes into a PR.
+
+## Report
+
+- When all pass, say so. When one fails, name the step that failed, and give its error and the file.
+- Return the text of the metric report in full, with the pass or fail.
 
 Fix formatting with `uv run ruff format .` and safe lint fixes with `uv run ruff check --fix .`.
 
@@ -67,3 +86,4 @@ Use the verify skill (`$V launch`), or the commands in `README.md`. The app need
 - Change the schema only with a new Alembic migration in `src/librag/migrations/versions/`.
 - `tests/integration/test_routes.py` asserts the exact list of routes. Update it when adding a route.
 - Add dependencies with `uv add <pkg>` (or `uv add --dev <pkg>`) and commit `uv.lock`.
+- jscpd is the one Node dev dependency. Change it with `npm install --save-dev --save-exact jscpd@<version>`, and commit `package-lock.json`.
