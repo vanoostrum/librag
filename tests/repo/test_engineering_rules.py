@@ -17,7 +17,7 @@ RULE_SECTIONS = {
         "Keep the route list.",
     ],
     "Tests and checks": [
-        "A real Qdrant in tests.",
+        "Fail when Qdrant is down.",
         "No binary fixtures.",
         "Fix the lint, do not ignore it.",
     ],

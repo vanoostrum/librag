@@ -10,7 +10,7 @@ LibRag's project rules. A decision that an ADR in `docs/adr/` records is not rep
 
 ## Tests and checks
 
-- **A real Qdrant in tests.** When Qdrant is not ready, a test fails with a message that says how to start it, and never skips. Source: `.claude/skills/project-verify/SKILL.md`.
+- **Fail when Qdrant is down.** When Qdrant is not ready, a test fails with a message that says how to start it, and never skips. Source: `.claude/skills/project-verify/SKILL.md`.
 - **No binary fixtures.** Tests write their EPUBs with `tests/epubs.py`. The repo holds no binary EPUB. Source: `tests/epubs.py`.
 - **Fix the lint, do not ignore it.** Ruff runs with all rules. Fix the code that Ruff flags. A needed ignore covers one line and gives its reason. Source: `pyproject.toml`, `.claude/skills/project-verify/SKILL.md`.
 
