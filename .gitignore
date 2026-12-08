@@ -12,6 +12,7 @@ build/
 dist/
 *.egg-info
 .verify/
+node_modules/
 .coverage
 .coverage.*
 # The live run's usage reports (scripts/e2e-live).

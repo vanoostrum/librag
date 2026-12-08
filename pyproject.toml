@@ -33,6 +33,7 @@ dev = [
     "pytest",
     "pytest-cov",
     "pyyaml>=6.0.3",
+    "radon>=6.0.1",
     "ruff",
     "ty",
     "types-pyyaml>=6.0.12.20261030",

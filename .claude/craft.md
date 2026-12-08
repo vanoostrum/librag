@@ -11,6 +11,7 @@ The craft plugin reads these values. Its rules are in the `craft:rules` skill.
 | Required CI checks | `checks`, `e2e` |
 | Verify skill | `project-verify` |
 | App driver skill | `verify` |
+| Stacks | `/` → `python-fastapi` |
 
 ## Standing notes
 

@@ -32,9 +32,15 @@ jobs:
       - uses: astral-sh/setup-uv@v10.3.0
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
       - name: Install dependencies
         # The eval group (ranx) is for the evaluation tests; the image leaves it out.
         run: uv sync --frozen --group eval
+      - name: Install Node dependencies
+        # jscpd, for the metric report's tests.
+        run: npm ci
       - name: Ruff
         run: uv run ruff check .
       - name: Ruff format
@@ -51,6 +57,53 @@ jobs:
           exit 1
       - name: Pytest
         run: uv run pytest
+
+  metrics:
+    name: metrics
+    # Not a required check: the report informs the build review (craft:rules).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    # The tests run twice: at the merge base and at the head.
+    timeout-minutes: 25
+    services:
+      # Keep the version equal to the qdrant image in compose.yaml.
+      qdrant:
+        image: qdrant/qdrant:v1.15.5
+        ports:
+          - 6333:6333
+        env:
+          QDRANT__TELEMETRY_DISABLED: "true"
+    env:
+      LIBRAG_QDRANT_URL: http://localhost:6333
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: uv sync --frozen --group eval
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Wait for Qdrant
+        run: |
+          for _ in $(seq 1 30); do
+            curl -fsS "$LIBRAG_QDRANT_URL/readyz" && exit 0
+            sleep 2
+          done
+          echo "Qdrant is not ready at $LIBRAG_QDRANT_URL" >&2
+          exit 1
+      - name: Metric report
+        shell: bash
+        run: >-
+          uv run python .claude/skills/project-verify/scripts/metric_report.py
+          --base "${{ github.event.pull_request.base.sha }}"
+          | tee -a "$GITHUB_STEP_SUMMARY"
 
   e2e:
     name: e2e
