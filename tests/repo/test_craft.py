@@ -38,3 +38,10 @@ def test_project_skills_resolve_in_project_threads() -> None:
     assert "If a skill is unknown, read `.claude/skills/<name>/SKILL.md`" in text
     for skill in ("project-verify", "verify"):
         assert (ROOT / ".claude" / "skills" / skill / "SKILL.md").is_file()
+
+
+def test_craft_config_names_the_python_fastapi_profile() -> None:
+    """`Stacks` puts the whole repo on craft's `python-fastapi` profile."""
+    text = (ROOT / ".claude" / "craft.md").read_text(encoding="utf-8")
+    row = next(line for line in text.splitlines() if line.startswith("| Stacks |"))
+    assert row == "| Stacks | `/` → `python-fastapi` |"
