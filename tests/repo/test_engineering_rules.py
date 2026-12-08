@@ -11,23 +11,12 @@ ROOT = Path(__file__).resolve().parents[2]
 PROJECT_RULES = ROOT / "docs" / "engineering.md"
 CLAUDE_MD = ROOT / "CLAUDE.md"
 RULE_SECTIONS = {
-    "Architecture": [
-        "Stateful parts behind a boundary.",
-        "Embed through an API.",
-        "Retrieval inside Qdrant.",
-        "No orchestration framework.",
-    ],
     "App and routes": [
         "Shared clients on app.state.",
         "One error key.",
         "Keep the route list.",
     ],
-    "Books": [
-        "Book identity from metadata.",
-        "Reindex behind its switch.",
-    ],
     "Tests and checks": [
-        "Fakes by configuration.",
         "A real Qdrant in tests.",
         "No binary fixtures.",
         "Fix the lint, do not ignore it.",
@@ -74,7 +63,7 @@ def with_lessons() -> str:
     section before `## In CLAUDE.md`, as the format in `craft:rules` says.
     """
     text = project_rules().replace(
-        "\n\n## Books\n", f"\n{LESSON_RULE}\n\n## Books\n", 1
+        "\n\n## Tests and checks\n", f"\n{LESSON_RULE}\n\n## Tests and checks\n", 1
     )
     lessons = LESSON_RULE.replace("Name the owner", "Name the reader")
     return text.replace(
@@ -253,3 +242,10 @@ def test_project_rules_copy_no_sentence_of_claude_md() -> None:
         for sentence in SENTENCE_END.split(BOLD.sub("", line).strip(" -")):
             if len(sentence.split()) >= MIN_COPY_WORDS:
                 assert sentence not in rules, sentence
+
+
+@TEXTS
+def test_no_rule_restates_an_adr(rules: Callable[[], str]) -> None:
+    """A decision that an ADR records stays in the ADR, not in a project rule."""
+    for bullet in all_rule_bullets(rules()):
+        assert "docs/adr/" not in bullet.split("Source: ", 1)[1], bullet
