@@ -24,8 +24,8 @@
 
 ## Craft
 
-This repo is a project of [craft](https://github.com/vanoostrum/craft), a Claude Code plugin that takes a Linear ticket through **spec → build → test → review → merge**, and stops at a gate for the owner's approval. The `craft:*` skills hold the steps, and `craft:rules` holds the rules for every step. They read the values below.
+This repo is a project of [craft](https://github.com/vanoostrum/craft), a Claude Code plugin that takes a Linear ticket through **plan → build → review → merge**, and stops at a gate for the owner's approval. The `craft:*` skills hold the steps, and `craft:rules` holds the rules for every step. They read the values below.
 
 @.claude/craft.md
 
-Every code change goes through craft. Start with `craft:spec` for a single ticket, or `craft:plan` for bigger work. Never edit code outside a craft step.
+Every code change goes through craft. Start with `craft:plan`, for one ticket or a bigger piece of work. Never edit code outside a craft step.
