@@ -72,10 +72,10 @@ def test_standing_notes_use_craft_3_terms() -> None:
 
 def repo_files() -> list[Path]:
     """Return the repo's own files, without tool and dependency folders."""
-    files = []
+    files: list[Path] = []
     for folder, dirs, names in os.walk(ROOT):
         dirs[:] = [d for d in dirs if d not in NOT_THE_REPO]
-        files += [Path(folder) / name for name in names]
+        files.extend(Path(folder) / name for name in names)
     return files
 
 
