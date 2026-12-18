@@ -15,4 +15,4 @@ The craft plugin reads these values. Its rules are in the `craft:rules` skill.
 
 ## Standing notes
 
-None yet. A note here applies to every ticket, in the same form as a `note=` on one ticket.
+None yet. A note here applies to every ticket.
