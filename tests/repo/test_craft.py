@@ -48,18 +48,18 @@ def test_craft_config_names_the_python_fastapi_profile() -> None:
     assert row == "| Stacks | `/` → `python-fastapi` |"
 
 
-CRAFT_ONLY_LINE = (
+_CRAFT_ONLY_LINE = (
     "Every code change goes through craft. Start with `craft:plan`, "
     "for one ticket or a bigger piece of work. Never edit code outside a craft step."
 )
 # Folders that hold no file of the repo's own.
-NOT_THE_REPO = {".git", ".venv", "node_modules", ".pytest_cache", ".ruff_cache"}
+_NOT_THE_REPO = {".git", ".venv", "node_modules", ".pytest_cache", ".ruff_cache"}
 
 
 def test_claude_md_starts_every_change_at_craft_plan() -> None:
     """`CLAUDE.md` holds the craft 3 craft-only line, word for word."""
     lines = (ROOT / "CLAUDE.md").read_text(encoding="utf-8").splitlines()
-    assert CRAFT_ONLY_LINE in lines
+    assert _CRAFT_ONLY_LINE in lines
 
 
 def test_standing_notes_use_craft_3_terms() -> None:
@@ -70,18 +70,18 @@ def test_standing_notes_use_craft_3_terms() -> None:
     assert "note=" not in text
 
 
-def repo_files() -> list[Path]:
+def _repo_files() -> list[Path]:
     """Return the repo's own files, without tool and dependency folders."""
     files: list[Path] = []
     for folder, dirs, names in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in NOT_THE_REPO]
+        dirs[:] = [d for d in dirs if d not in _NOT_THE_REPO]
         files.extend(Path(folder) / name for name in names)
     return files
 
 
 def test_no_file_starts_work_at_craft_spec() -> None:
     """Craft 3 has no spec step, so no file sends an agent to `craft:spec`."""
-    for path in repo_files():
+    for path in _repo_files():
         if path == Path(__file__):
             continue
         try:
