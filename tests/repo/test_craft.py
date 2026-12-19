@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.repo.test_metric_report import git
+from tests.repo.test_metric_report import commit_files, git
 
 ROOT = Path(__file__).resolve().parents[2]
 KEYS = (
@@ -99,10 +99,9 @@ def test_no_file_starts_work_at_craft_spec() -> None:
 def repo(tmp_path: Path) -> Path:
     """Return a git repo with one committed file that names the old step."""
     git(tmp_path, "init", "-q")
-    (tmp_path / ".gitignore").write_text(".verify/\n", encoding="utf-8")
-    (tmp_path / "old.md").write_text("Run craft:spec.\n", encoding="utf-8")
-    git(tmp_path, "add", ".")
-    git(tmp_path, "commit", "-q", "-m", "start")
+    commit_files(
+        tmp_path, {".gitignore": ".verify/\n", "old.md": "Run craft:spec.\n"}, "start"
+    )
     return tmp_path
 
 
