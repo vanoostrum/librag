@@ -2,9 +2,12 @@
 """LibRag is a project of the craft plugin."""
 
 import json
-import os
 import re
 from pathlib import Path
+
+import pytest
+
+from tests.repo.test_metric_report import commit_files, git
 
 ROOT = Path(__file__).resolve().parents[2]
 KEYS = (
@@ -52,8 +55,6 @@ _CRAFT_ONLY_LINE = (
     "Every code change goes through craft. Start with `craft:plan`, "
     "for one ticket or a bigger piece of work. Never edit code outside a craft step."
 )
-# Folders that hold no file of the repo's own.
-_NOT_THE_REPO = {".git", ".venv", "node_modules", ".pytest_cache", ".ruff_cache"}
 
 
 def test_claude_md_starts_every_change_at_craft_plan() -> None:
@@ -70,22 +71,55 @@ def test_standing_notes_use_craft_3_terms() -> None:
     assert "note=" not in text
 
 
-def _repo_files() -> list[Path]:
-    """Return the repo's own files, without tool and dependency folders."""
-    files: list[Path] = []
-    for folder, dirs, names in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in _NOT_THE_REPO]
-        files.extend(Path(folder) / name for name in names)
-    return files
+def _files_naming_craft_spec(repo: Path) -> list[Path]:
+    """Return the files that git tracks in `repo` and that name `craft:spec`.
 
-
-def test_no_file_starts_work_at_craft_spec() -> None:
-    """Craft 3 has no spec step, so no file sends an agent to `craft:spec`."""
-    for path in _repo_files():
-        if path == Path(__file__):
+    A tracked file that is deleted in the working tree has nothing to read.
+    """
+    paths = (repo / name for name in git(repo, "ls-files", "-z").split("\0") if name)
+    found: list[Path] = []
+    for path in paths:
+        if path == Path(__file__) or not path.is_file():
             continue
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        assert "craft:spec" not in text, path
+        if "craft:spec" in text:
+            found.append(path)
+    return found
+
+
+def test_no_file_starts_work_at_craft_spec() -> None:
+    """Craft 3 has no spec step, so no file sends an agent to `craft:spec`."""
+    assert _files_naming_craft_spec(ROOT) == []
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    """Return a git repo with one committed file that names the old step."""
+    git(tmp_path, "init", "-q")
+    commit_files(
+        tmp_path, {".gitignore": ".verify/\n", "old.md": "Run craft:spec.\n"}, "start"
+    )
+    return tmp_path
+
+
+def test_a_tracked_file_that_names_craft_spec_is_found(repo: Path) -> None:
+    """A committed file that names `craft:spec` is in the failure, by its path."""
+    assert _files_naming_craft_spec(repo) == [repo / "old.md"]
+
+
+def test_an_ignored_file_that_names_craft_spec_is_left_out(repo: Path) -> None:
+    """A git-ignored local note, such as one in `.verify/`, is not read."""
+    (repo / "old.md").unlink()
+    git(repo, "commit", "-q", "-am", "drop the old note")
+    (repo / ".verify").mkdir()
+    (repo / ".verify" / "note.md").write_text("craft:spec\n", encoding="utf-8")
+    assert _files_naming_craft_spec(repo) == []
+
+
+def test_a_tracked_file_deleted_in_the_working_tree_is_skipped(repo: Path) -> None:
+    """A tracked file that is deleted but not committed does not crash the scan."""
+    (repo / "old.md").unlink()
+    assert _files_naming_craft_spec(repo) == []
